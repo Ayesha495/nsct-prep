@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSCT Prep — free unofficial study app for computing students</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--mute:#666;--line:#e2e2dd;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--code:#f2f1ec}
+@media (prefers-color-scheme:dark){:root{--bg:#121314;--card:#1b1c1e;--ink:#e8e8e6;--mute:#9a9a98;--line:#2e2f31;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--code:#232427}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{font-size:17px}#timer{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+#menu{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:4px 10px}
+.wrap{display:flex;max-width:1200px;margin:0 auto}
+nav{width:250px;flex:none;padding:12px;position:sticky;top:50px;height:calc(100vh - 50px);overflow:auto;border-right:1px solid var(--line)}
+nav a{display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a:hover,nav a.on{background:var(--code)}nav .h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 10px 4px}
+nav small{color:var(--mute)}
+main{flex:1;min-width:0;padding:20px 28px 80px}
+h1{font-size:26px;margin:.2em 0 .4em}h2{font-size:21px;margin:1.2em 0 .4em}h3{font-size:18px;margin:1.4em 0 .4em}h4{margin:1.1em 0 .3em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:14px/1.4 ui-monospace,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;border:1px solid var(--line)}pre code{padding:0;background:none}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}th{background:var(--code)}
+.tip{border-left:4px solid var(--warn);background:var(--card);padding:8px 12px;margin:10px 0;border-radius:0 6px 6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+button,.btn{font:inherit;font-size:15px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.p,.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:80px;flex:1}.bar i{display:block;height:100%;background:var(--acc)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;white-space:pre-wrap}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.opt.ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}.opt.bad{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute)}
+.e{color:var(--ok)}.m{color:var(--warn)}.h{color:var(--bad)}
+.grid{display:flex;flex-wrap:wrap;gap:4px}.grid button{width:38px;padding:4px 0;font-size:13px}.grid .done{background:var(--code)}.grid .cur{border-color:var(--acc)}
+.ok-t{color:var(--ok);font-weight:600}.bad-t{color:var(--bad);font-weight:600}
+textarea{width:100%;min-height:320px;font:15px/1.5 ui-monospace,Consolas,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+label{cursor:pointer}.muted{color:var(--mute)}
+.lesson-list a{display:block;padding:4px 0}
+@media (max-width:800px){nav{display:none;position:fixed;inset:50px 0 0 0;background:var(--bg);width:auto;z-index:4}nav.open{display:block}#menu{display:block}main{padding:14px}}
+</style>
+<script>
+// Content files call NSCT.course(...). Question rows: [difficulty 'e'|'m'|'h', question, [4 options], correct index, explanation, optional code]
+const NSCT={courses:[],byId:{},course(c){c.qs=c.qs.map((r,i)=>({id:c.id+'-'+i,c:c.id,d:r[0],q:r[1],o:r[2],a:r[3],x:r[4],code:r[5]||''}));this.courses.push(c);this.byId[c.id]=c}};
+</script>
+<script src="content/guide.js"></script>
+<script src="content/pf.js"></script>
+<script src="content/oop.js"></script>
+<script src="content/ds.js"></script>
+<script src="content/algo.js"></script>
+<script src="content/db.js"></script>
+<script src="content/os.js"></script>
+<script src="content/net.js"></script>
+<script src="content/sec.js"></script>
+<script src="content/ai.js"></script>
+<script src="content/se.js"></script>
+<script src="content/scd.js"></script>
+<script src="content/sqe.js"></script>
+<script src="content/sre.js"></script>
+<script src="content/prompt.js"></script>
+</head>
+<body>
+<header><button id="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button><b>NSCT Prep</b><span id="timer"></span></header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// code spans are swapped for placeholders so bold can wrap them and "**" inside code (C pointers) stays literal
+const inl=s=>{const c=[];return esc(String(s)).split(/«|»/).map((p,k)=>k%2?'\u0000'+(c.push(p)-1)+'\u0000':p).join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<code>'+c[i]+'</code>')};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const DN={e:'Easy',m:'Medium',h:'Hard'};
+
+// Tiny markdown: ## h3, ### h4, - / 1. lists, | tables |, > tip, ~~~ code fences, «inline code», **bold**, lines starting with < pass through as HTML
+function md(src){
+  let h='',para=[],list=null,code=null,tbl=null;
+  const flush=()=>{if(para.length){h+='<p>'+inl(para.join(' '))+'</p>';para=[]}if(list){h+='</'+list+'>';list=null}if(tbl){h+=tbl+'</table>';tbl=null}};
+  for(const raw of src.split('\n')){
+    const t=raw.trim();let m;
+    if(code){if(t==='~~~'){h+='<pre><code>'+esc(code.join('\n').replace(/^\n+|\s+$/g,''))+'</code></pre>';code=null}else code.push(raw.replace(code.ind,''));continue}
+    if(t.startsWith('~~~')){flush();code=[];code.ind=new RegExp('^'+raw.match(/^\s*/)[0]);continue}
+    if(!t){flush();continue}
+    if(m=t.match(/^(#{2,3}) (.*)/)){flush();const g=m[1].length==2?'h3':'h4';h+=`<${g}>${inl(m[2])}</${g}>`;continue}
+    if(t[0]=='|'){if(/^\|[\s:|-]+\|$/.test(t))continue;const cs=t.slice(1,-1).split('|').map(c=>inl(c.trim()));
+      if(!tbl){flush();tbl='<table><tr>'+cs.map(c=>'<th>'+c+'</th>').join('')+'</tr>'}else tbl+='<tr>'+cs.map(c=>'<td>'+c+'</td>').join('')+'</tr>';continue}
+    if(m=t.match(/^(-|\d+\.) (.*)/)){const ty=m[1]=='-'?'ul':'ol';if(para.length||tbl||(list&&list!=ty))flush();if(!list){list=ty;h+='<'+ty+'>'}h+='<li>'+inl(m[2])+'</li>';continue}
+    if(t.startsWith('> ')){flush();h+='<div class="tip">'+inl(t.slice(2))+'</div>';continue}
+    if(t[0]=='<'){flush();h+=t;continue}
+    if(list||tbl)flush();para.push(t);
+  }
+  flush();return h;
+}
+
+// ---------- state ----------
+const S=Object.assign({ans:{},read:{},mocks:[],plan:{},draft:{}},JSON.parse(localStorage.getItem('nsct2')||'{}'));
+const save=()=>localStorage.setItem('nsct2',JSON.stringify(S));
+const ALLQ=NSCT.courses.flatMap(c=>c.qs), QBY=Object.fromEntries(ALLQ.map(q=>[q.id,q]));
+function stats(c){let seen=0,ok=0;for(const q of c.qs){const r=S.ans[q.id];if(r){seen++;if(r.last)ok++}}const rd=c.lessons.filter((_,i)=>S.read[c.id+i]).length;return{seen,ok,n:c.qs.length,rd,ln:c.lessons.length}}
+function record(q,right){const r=S.ans[q.id]||(S.ans[q.id]={r:0,w:0});right?r.r++:r.w++;r.last=right}
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+
+// self-check: every question must be well-formed
+for(const q of ALLQ)console.assert(q.o.length===4&&q.a>=0&&q.a<4&&q.x&&'emh'.includes(q.d)&&new Set(q.o).size===4,'Bad question '+q.id);
+
+// Error-report link: paste your Google Form or GitHub ".../issues/new" URL here; empty hides the links.
+const REPORT='';
+const rep=q=>REPORT?`<p class="muted" style="font-size:.85em"><a href="${REPORT}${REPORT.endsWith('/issues/new')?'?title='+encodeURIComponent('Problem with question '+q.id):''}" target="_blank" rel="noopener">Report a problem with this question</a> (ID ${q.id})</p>`:'';
+
+// ---------- nav ----------
+function nav(){
+  const cur=location.hash||'#home';
+  const a=(h,t,s='')=>`<a href="${h}" class="${cur==h||cur.startsWith(h+'/')?'on':''}"><span>${t}</span><small>${s}</small></a>`;
+  const cs=sec=>NSCT.courses.filter(c=>c.section==sec).map(c=>{const s=stats(c);return a('#c/'+c.id,c.name,s.seen?pct(s.ok,s.seen)+'%':'')}).join('');
+  $('#nav').innerHTML=a('#home','Home')+a('#guide','How to beat the MCQs')+a('#plan','Study plan')+
+    '<div class="h">Section I · Computing core (75%)</div>'+cs(1)+
+    '<div class="h">Section II · Software Engineering (25%)</div>'+cs(2)+
+    '<div class="h">Part B</div>'+a('#prompt','Prompt-writing lab')+
+    '<div class="h">Test yourself</div>'+a('#practice','Practice quiz',ALLQ.length+' Qs')+a('#mock','Full mock test')+a('#mistakes','My mistakes',Object.values(S.ans).filter(r=>!r.last).length||'');
+}
+
+// ---------- views ----------
+const V={};
+V.home=()=>{
+  const rows=NSCT.courses.map(c=>{const s=stats(c);return `<tr><td><a href="#c/${c.id}">${esc(c.name)}</a></td><td>${s.rd}/${s.ln}</td><td>${s.seen}/${s.n}</td><td><div class="row"><div class="bar"><i style="width:${pct(s.ok,s.n)}%"></i></div>${pct(s.ok,s.n)}%</div></td></tr>`}).join('');
+  const mk=S.mocks.slice(-5).reverse().map(m=>`<tr><td>${new Date(m.t).toLocaleString()}</td><td>${m.s}/${m.n} (${pct(m.s,m.n)}%)</td></tr>`).join('');
+  return `<h1>NSCT preparation</h1>${REPORT?`<p class="muted">Found a mistake or want your program added? <a href="${REPORT}" target="_blank" rel="noopener">Tell us here</a>.</p>`:''}
+  ${md(NSCT.guide.overview)}
+  <div class="card"><h3 style="margin-top:0">Your progress</h3><p class="muted">“Mastered” counts questions whose latest attempt was right, out of all questions in that course.</p>
+  <table><tr><th>Course</th><th>Lessons read</th><th>Questions tried</th><th>Mastered</th></tr>${rows}</table>
+  ${mk?`<h4>Recent mock tests</h4><table><tr><th>When</th><th>Score</th></tr>${mk}</table>`:''}
+  <p><button onclick="if(confirm('Erase all progress?')){localStorage.removeItem('nsct2');location.reload()}">Reset progress</button></p></div>`;
+};
+V.guide=()=>`<h1>How to beat the MCQs</h1>`+md(NSCT.guide.traps);
+V.plan=()=>{
+  const p=NSCT.guide.plan;
+  return `<h1>Study plan</h1>${md(p.intro)}`+p.days.map((d,i)=>`<div class="card"><label class="row"><input type="checkbox" ${S.plan[i]?'checked':''} onchange="S.plan[${i}]=this.checked;save()"> <b>Day ${i+1}</b> — ${inl(d[0])}</label><div class="muted" style="margin-left:24px">${inl(d[1])}</div></div>`).join('');
+};
+V.c=(id,li)=>{
+  const c=NSCT.byId[id];if(!c)return V.home();
+  li=li===undefined?null:+li;
+  const list=c.lessons.map((l,i)=>`<a href="#c/${id}/${i}">${S.read[id+i]?'✅':'⬜'} ${i+1}. ${esc(l[0])}</a>`).join('');
+  const s=stats(c),cnt=d=>c.qs.filter(q=>q.d==d).length;
+  const quiz=`<div class="row">${['e','m','h'].map(d=>`<button onclick="practice(['${id}'],'${d}')">${DN[d]} (${cnt(d)})</button>`).join('')}<button class="p" onclick="practice(['${id}'],'all')">All ${c.qs.length} questions</button></div>`;
+  if(li===null)return `<h1>${esc(c.name)}</h1><p class="muted">${c.section==1?'Section I — 10% of Section I':'Section II — about 8.3% of Part A'} · ${s.rd}/${s.ln} lessons read · ${s.seen}/${s.n} questions tried</p>
+    ${c.intro?md(c.intro):''}<div class="card lesson-list"><h3 style="margin-top:0">Lessons</h3>${list}</div><div class="card"><h3 style="margin-top:0">Practice this course</h3>${quiz}</div>`;
+  const L=c.lessons[li];if(!L)return V.c(id);
+  const next=li+1<c.lessons.length?`#c/${id}/${li+1}`:`#c/${id}`;
+  return `<p><a href="#c/${id}">← ${esc(c.name)}</a> · Lesson ${li+1} of ${c.lessons.length}</p><h1>${esc(L[0])}</h1>${md(L[1])}
+    <div class="card row"><button class="p" onclick="S.read['${id}${li}']=true;save();location.hash='${next}'">Mark read &amp; continue →</button>${li>0?`<a class="btn" href="#c/${id}/${li-1}">← Previous</a>`:''}</div>
+    <div class="card"><h3 style="margin-top:0">Test yourself on ${esc(c.name)}</h3>${quiz}</div>`;
+};
+V.practice=()=>{
+  const box=sec=>NSCT.courses.filter(c=>c.section==sec).map(c=>`<label style="display:block"><input type="checkbox" name="pc" value="${c.id}" checked> ${esc(c.name)} <span class="muted">(${c.qs.length})</span></label>`).join('');
+  return `<h1>Practice quiz</h1><p>Instant feedback and an explanation after every answer. Options are shuffled every time, so learn the reason, not the letter.</p>
+  <div class="card"><div class="row"><button onclick="document.querySelectorAll('[name=pc]').forEach(x=>x.checked=true)">All</button><button onclick="document.querySelectorAll('[name=pc]').forEach(x=>x.checked=false)">None</button></div>
+  <h4>Section I</h4>${box(1)}<h4>Section II</h4>${box(2)}
+  <h4>Difficulty</h4><select id="pd"><option value="all">All levels</option><option value="e">Easy</option><option value="m">Medium</option><option value="h">Hard</option></select>
+  <h4>Which questions</h4><select id="pm"><option value="all">Any</option><option value="new">Never attempted</option><option value="wrong">Got wrong last time</option></select>
+  <h4>How many</h4><select id="pn"><option>10</option><option selected>20</option><option>40</option><option value="9999">All matching</option></select>
+  <p><button class="p" onclick="practice([...document.querySelectorAll('[name=pc]:checked')].map(x=>x.value),$('#pd').value,$('#pm').value,+$('#pn').value)">Start</button></p></div>`;
+};
+V.mistakes=()=>{
+  const qs=ALLQ.filter(q=>S.ans[q.id]&&!S.ans[q.id].last);
+  if(!qs.length)return '<h1>My mistakes</h1><p>No mistakes on record. Take a practice quiz or a mock test first.</p>';
+  return `<h1>My mistakes (${qs.length})</h1><p><button class="p" onclick="startQuiz(shuffle(ALLQ.filter(q=>S.ans[q.id]&&!S.ans[q.id].last)),'practice')">Retry all of them</button></p>`+qs.map(reviewCard).join('');
+};
+V.mock=()=>`<h1>Full mock test</h1>${md(NSCT.guide.mock)}<p class="row"><button class="p" onclick="startMock()">Full mock: Section I + SE (60 Qs, 2 h)</button><button onclick="startMock(true)">Section I only (45 Qs, 90 min)</button></p>`;
+
+// ---------- quiz engine ----------
+let Q=null,tmr=null;
+function practice(ids,d='all',mode='all',n=9999){
+  let qs=ALLQ.filter(q=>ids.includes(q.c)&&(d=='all'||q.d==d));
+  if(mode=='new')qs=qs.filter(q=>!S.ans[q.id]);if(mode=='wrong')qs=qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].last);
+  if(!qs.length)return alert('No questions match those filters.');
+  startQuiz(shuffle(qs).slice(0,n),'practice');
+}
+function startMock(only1){
+  // Blueprint: Section I = 45 questions (75%), Section II = 15 (25%); each course's pick mixes difficulties
+  const take=(c,n)=>{const by=d=>shuffle(c.qs.filter(q=>q.d==d));const e=by('e'),m=by('m'),h=by('h');const out=[];
+    const pat=['m','e','h','m','h','m'];for(let i=0;out.length<n&&i<60;i++){const pool={e,m,h}[pat[i%6]];if(pool.length)out.push(pool.pop())}return out};
+  const s1=shuffle(NSCT.courses.filter(c=>c.section==1)),s2=NSCT.courses.filter(c=>c.section==2);
+  const list=[...s1.flatMap((c,i)=>take(c,i<5?5:4)),...(only1?[]:s2.flatMap(c=>take(c,5)))];
+  startQuiz(list,'mock',only1?90:120); // Section I alone is 75% of the paper, so 75% of the time
+}
+function startQuiz(list,mode,mins=120){
+  Q={list,mode,i:0,pick:Array(list.length).fill(null),perm:list.map(()=>shuffle([0,1,2,3])),done:false};
+  if(mode=='mock'){Q.end=Date.now()+mins*60e3;clearInterval(tmr);tmr=setInterval(tick,1000);tick()}
+  location.hash='#quiz';route();
+}
+function tick(){if(!Q||Q.mode!='mock'||Q.done){$('#timer').textContent='';return clearInterval(tmr)}
+  const s=Math.max(0,Math.round((Q.end-Date.now())/1000));$('#timer').textContent='⏱ '+(s/60|0)+':'+String(s%60).padStart(2,'0');if(!s)finishMock()}
+function qhead(q,i,n){const c=NSCT.byId[q.c];return `<p class="row"><span>Question ${i+1} of ${n}</span><span class="tag">${esc(c.short||c.name)}</span><span class="tag ${q.d}">${DN[q.d]}</span></p>`}
+function qbody(q){return `<div style="font-size:17px">${inl(q.q)}</div>${q.code?'<pre><code>'+esc(q.code.replace(/^\n+|\s+$/g,''))+'</code></pre>':''}`}
+V.quiz=()=>{
+  if(!Q)return V.practice();
+  if(Q.done)return Q.mode=='mock'?mockResult():practiceResult();
+  const q=Q.list[Q.i],p=Q.pick[Q.i],ans=p!==null&&Q.mode=='practice';
+  const opts=Q.perm[Q.i].map((k,j)=>{let cl='';if(ans){if(k==q.a)cl='ok';else if(k==p)cl='bad'}else if(k==p)cl='sel';
+    return `<button class="opt ${cl}" ${ans?'disabled':''} onclick="choose(${k})"><b>${'ABCD'[j]}.</b> ${inl(q.o[k])}</button>`}).join('');
+  let foot='';
+  if(Q.mode=='practice'){
+    foot=ans?`<div class="card"><p class="${p==q.a?'ok-t':'bad-t'}">${p==q.a?'Correct.':'Wrong. The answer is: '+inl(q.o[q.a])}</p>${md(q.x)}${rep(q)}</div><button class="p" onclick="Q.i++;if(Q.i>=Q.list.length)Q.done=true;route()">${Q.i+1<Q.list.length?'Next →':'See results'}</button>`:'';
+    foot+=` <button onclick="Q.done=true;route()">End quiz</button>`;
+  }else{
+    const g=Q.list.map((_,j)=>`<button class="${Q.pick[j]!==null?'done':''} ${j==Q.i?'cur':''}" onclick="Q.i=${j};route()">${j+1}</button>`).join('');
+    foot=`<div class="row"><button ${Q.i?'':'disabled'} onclick="Q.i--;route()">← Prev</button><button ${Q.i+1<Q.list.length?'':'disabled'} onclick="Q.i++;route()">Next →</button>
+      <button class="p" onclick="if(confirm(Q.pick.filter(x=>x===null).length+' unanswered. Submit?'))finishMock()">Submit test</button></div><div class="card"><p class="muted">No negative marking — never leave a question blank.</p><div class="grid">${g}</div></div>`;
+  }
+  return qhead(q,Q.i,Q.list.length)+qbody(q)+opts+foot;
+};
+function choose(k){
+  const q=Q.list[Q.i];
+  if(Q.mode=='practice'){if(Q.pick[Q.i]!==null)return;Q.pick[Q.i]=k;record(q,k==q.a);save()}else Q.pick[Q.i]=k;
+  route();
+}
+function practiceResult(){
+  const done=Q.list.map((q,i)=>[q,Q.pick[i]]).filter(r=>r[1]!==null),ok=done.filter(r=>r[1]==r[0].a).length;
+  return `<h1>Quiz finished</h1><div class="card"><h2 style="margin:0">${ok} / ${done.length} correct (${pct(ok,done.length)}%)</h2><p>${pct(ok,done.length)>=80?'Strong. Move up a difficulty level.':pct(ok,done.length)>=60?'Decent. Re-read the explanations for the ones you missed.':'Go back to the lessons for these topics, then retry “Got wrong last time”.'}</p></div>`
+    +done.filter(r=>r[1]!=r[0].a).map(r=>reviewCard(r[0],r[1])).join('');
+}
+function finishMock(){
+  if(Q.done)return;Q.done=true;
+  Q.list.forEach((q,i)=>{if(Q.pick[i]!==null)record(q,Q.pick[i]==q.a)});
+  S.mocks.push({t:Date.now(),s:Q.list.filter((q,i)=>Q.pick[i]==q.a).length,n:Q.list.length});save();tick();route();
+}
+function mockResult(){
+  const ok=(q,i)=>Q.pick[i]==q.a,score=Q.list.filter(ok).length,by={};
+  Q.list.forEach((q,i)=>{const b=by[q.c]||(by[q.c]={s:0,n:0});b.n++;if(ok(q,i))b.s++});
+  const sec=n=>{const l=Q.list.map((q,i)=>[q,i]).filter(([q])=>NSCT.byId[q.c].section==n);return `${l.filter(([q,i])=>ok(q,i)).length}/${l.length}`};
+  const rows=Object.entries(by).map(([c,b])=>`<tr><td>${esc(NSCT.byId[c].name)}</td><td>${b.s}/${b.n}</td><td>${pct(b.s,b.n)<60?'<span class="bad-t">revise</span>':pct(b.s,b.n)<80?'<span class="m">ok</span>':'<span class="ok-t">strong</span>'}</td></tr>`).join('');
+  return `<h1>Mock test result</h1><div class="card"><h2 style="margin:0">${score} / ${Q.list.length} (${pct(score,Q.list.length)}%)</h2><p>Section I: ${sec(1)} · Section II: ${sec(2)}</p><table><tr><th>Course</th><th>Score</th><th></th></tr>${rows}</table></div>
+  <h2>Review every question</h2>`+Q.list.map((q,i)=>reviewCard(q,Q.pick[i])).join('');
+}
+function reviewCard(q,p){
+  const c=NSCT.byId[q.c];
+  const st=p===undefined?'':p===null?'<span class="bad-t">Not answered</span>':p==q.a?'<span class="ok-t">Correct</span>':`<span class="bad-t">You chose: ${inl(q.o[p])}</span>`;
+  return `<div class="card"><p class="row"><span class="tag">${esc(c.short||c.name)}</span><span class="tag ${q.d}">${DN[q.d]}</span>${st}</p>${qbody(q)}<p><b>Answer:</b> ${inl(q.o[q.a])}</p>${md(q.x)}${rep(q)}</div>`;
+}
+
+// ---------- prompt lab (Part B) ----------
+const LV={ // level rules from the official rubric: [minimum indicators, extra condition on the ticked set]
+  C1:[[4,s=>s.has('b')&&s.has('c')],[3,s=>s.has('b')],[2],[1]],
+  C2:[[5,s=>s.has('b')&&s.has('c')],[4,s=>s.has('b')||s.has('c')],[2],[1]],
+  C3:[[6,s=>s.has('c')&&s.has('d')&&s.has('e')],[4,s=>s.has('c')&&(s.has('d')||s.has('e'))],[2],[1]],
+  C4:[[5,s=>s.has('c')],[4,s=>s.has('c')],[2],[1]],
+  C5:[[5],[4],[3],[1]]};
+function level(cid,set){const r=LV[cid];for(let k=0;k<4;k++){const[min,f]=r[k];if(set.size>=min&&(!f||f(set)))return 4-k}return 0}
+function promptScore(){
+  const P=NSCT.prompt;let tot=0,out='';
+  for(const cr of P.criteria){const set=new Set([...document.querySelectorAll(`[data-cr=${cr.id}]:checked`)].map(x=>x.value));
+    const lv=level(cr.id,set),mk=cr.w*lv/4;tot+=mk;out+=`<tr><td>${cr.id} ${esc(cr.name)}</td><td>${set.size}/${cr.ind.length}</td><td>Level ${lv}</td><td>${mk}/${cr.w}</td></tr>`}
+  const band=tot>=80?'Distinguished':tot>=65?'Proficient':tot>=50?'Competent':'Not yet competent';
+  $('#pscore').innerHTML=`<table><tr><th>Criterion</th><th>Indicators</th><th>Level</th><th>Marks</th></tr>${out}<tr><th colspan=3>Total — ${band}</th><th>${tot}/100</th></tr></table>`;
+}
+let ptmr=null;
+V.prompt=(sub)=>{
+  const P=NSCT.prompt;
+  if(sub=='learn')return `<p><a href="#prompt">← Prompt lab</a></p>`+md(P.guide);
+  const si=+(sub||0),sc=P.scenarios[si]||P.scenarios[0],key='s'+si;
+  const crit=P.criteria.map(cr=>`<h4>${cr.id}. ${esc(cr.name)} (${cr.w} marks)</h4>`+cr.ind.map(([k,t])=>`<label style="display:block;margin:4px 0"><input type="checkbox" data-cr="${cr.id}" value="${k}" onchange="promptScore()"> <b>${cr.id}.${k}</b> ${inl(t)}${cr.req.includes(k)?' <span class="tag">needed for top levels</span>':''}</label>`).join('')).join('');
+  return `<h1>Part B — Prompt-writing lab</h1><p>30 minutes, one messy real-world scenario, write a 300–600 word prompt that makes an AI assistant your technical partner. <b>Only your prompt is marked.</b> <a href="#prompt/learn">Read the full lesson first →</a></p>
+  <div class="row">${P.scenarios.map((s,i)=>`<a class="btn ${i==si?'p':''}" href="#prompt/${i}">${esc(s.t)}</a>`).join('')}</div>
+  <div class="card">${md(sc.s)}</div>
+  <div class="row"><button onclick="startPT()">Start 30-minute timer</button><span id="ptime" class="muted"></span><span id="wc" class="muted" style="margin-left:auto"></span></div>
+  <textarea id="pt" placeholder="Start with your discipline, e.g. I am a Software Engineering (or CS, AI, Data Science...) graduate..." oninput="S.draft['${key}']=this.value;save();wc()">${esc(S.draft[key]||'')}</textarea>
+  <div class="card"><h3 style="margin-top:0">Score yourself honestly</h3><p class="muted">Tick an indicator only if your own words clearly ask for it. Copying the scenario earns nothing; naming a tool without a purpose earns nothing.</p>${crit}<div id="pscore"></div></div>
+  <div class="card"><h3 style="margin-top:0">Get it graded by an AI</h3><p>Copies a grading prompt (rubric + scenario + your prompt) to paste into ChatGPT, Claude or Gemini. It is strict by design.</p><button onclick="navigator.clipboard.writeText(NSCT.prompt.judge(${si},$('#pt').value)).then(()=>alert('Copied. Paste it into any AI chat.'))">Copy grading prompt</button></div>`;
+};
+function wc(){const n=($('#pt').value.match(/\S+/g)||[]).length;$('#wc').textContent=n+' words'+(n<300?' (aim 300–600)':n>600?' (over 600 — trim)':'')}
+function startPT(){const end=Date.now()+30*60e3;clearInterval(ptmr);ptmr=setInterval(()=>{const el=$('#ptime');if(!el)return clearInterval(ptmr);const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent='⏱ '+(s/60|0)+':'+String(s%60).padStart(2,'0')+(s?'':' — time up, stop typing');if(!s)clearInterval(ptmr)},1000)}
+
+// ---------- router ----------
+function route(){
+  const [v,...a]=(location.hash.slice(1)||'home').split('/');
+  main.innerHTML=(V[v]||V.home)(...a);nav();$('nav').classList.remove('open');
+  if(v=='prompt'&&a[0]!='learn'){wc();promptScore()}
+  if(v!='quiz')window.scrollTo(0,0);else main.scrollIntoView();
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
