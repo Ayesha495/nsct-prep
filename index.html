@@ -67,7 +67,7 @@ const NSCT={courses:[],byId:{},course(c){c.qs=c.qs.map((r,i)=>({id:c.id+'-'+i,c:
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // code spans are swapped for placeholders so bold can wrap them and "**" inside code (C pointers) stays literal
-const inl=s=>{const c=[];return esc(String(s)).split(/«|»/).map((p,k)=>k%2?'\u0000'+(c.push(p)-1)+'\u0000':p).join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<code>'+c[i]+'</code>')};
+const inl=s=>{const c=[];return esc(String(s)).split(/«|»/).map((p,k)=>k%2?'\u0000'+(c.push(p)-1)+'\u0000':p).join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(;'—])\*([A-Za-z][^*\n]*?[A-Za-z0-9.?!)])\*(?![\w*])/g,'$1<em>$2</em>').replace(/\u0000(\d+)\u0000/g,(_,i)=>'<code>'+c[i]+'</code>')};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const DN={e:'Easy',m:'Medium',h:'Hard'};
 
