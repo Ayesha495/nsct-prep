@@ -103,7 +103,7 @@ const pct=(a,b)=>b?Math.round(100*a/b):0;
 for(const q of ALLQ)console.assert(q.o.length===4&&q.a>=0&&q.a<4&&q.x&&'emh'.includes(q.d)&&new Set(q.o).size===4,'Bad question '+q.id);
 
 // Error-report link: paste your Google Form or GitHub ".../issues/new" URL here; empty hides the links.
-const REPORT='';
+const REPORT='https://github.com/Ayesha495/nsct-prep/issues/new';
 const rep=q=>REPORT?`<p class="muted" style="font-size:.85em"><a href="${REPORT}${REPORT.endsWith('/issues/new')?'?title='+encodeURIComponent('Problem with question '+q.id):''}" target="_blank" rel="noopener">Report a problem with this question</a> (ID ${q.id})</p>`:'';
 
 // ---------- nav ----------
