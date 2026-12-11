@@ -139,8 +139,8 @@ V.c=(id,li)=>{
   const c=NSCT.byId[id];if(!c)return V.home();
   li=li===undefined?null:+li;
   const list=c.lessons.map((l,i)=>`<a href="#c/${id}/${i}">${S.read[id+i]?'✅':'⬜'} ${i+1}. ${esc(l[0])}</a>`).join('');
-  const s=stats(c),cnt=d=>c.qs.filter(q=>q.d==d).length;
-  const quiz=`<div class="row">${['e','m','h'].map(d=>`<button onclick="practice(['${id}'],'${d}')">${DN[d]} (${cnt(d)})</button>`).join('')}<button class="p" onclick="practice(['${id}'],'all')">All ${c.qs.length} questions</button></div>`;
+  const s=stats(c);
+  const quiz=`<div class="row">${['e','m','h'].map(d=>`<button onclick="practice(['${id}'],'${d}')">${DN[d]}</button>`).join('')}<button class="p" onclick="practice(['${id}'],'all')">All questions</button></div>`;
   if(li===null)return `<h1>${esc(c.name)}</h1><p class="muted">${c.section==1?'Section I — 10% of Section I':'Section II — about 8.3% of Part A'} · ${s.rd}/${s.ln} lessons read · ${s.seen}/${s.n} questions tried</p>
     ${c.intro?md(c.intro):''}<div class="card lesson-list"><h3 style="margin-top:0">Lessons</h3>${list}</div><div class="card"><h3 style="margin-top:0">Practice this course</h3>${quiz}</div>`;
   const L=c.lessons[li];if(!L)return V.c(id);
@@ -150,7 +150,7 @@ V.c=(id,li)=>{
     <div class="card"><h3 style="margin-top:0">Test yourself on ${esc(c.name)}</h3>${quiz}</div>`;
 };
 V.practice=()=>{
-  const box=sec=>NSCT.courses.filter(c=>c.section==sec).map(c=>`<label style="display:block"><input type="checkbox" name="pc" value="${c.id}" checked> ${esc(c.name)} <span class="muted">(${c.qs.length})</span></label>`).join('');
+  const box=sec=>NSCT.courses.filter(c=>c.section==sec).map(c=>`<label style="display:block"><input type="checkbox" name="pc" value="${c.id}" checked> ${esc(c.name)}</label>`).join('');
   return `<h1>Practice quiz</h1><p>Instant feedback and an explanation after every answer. Options are shuffled every time, so learn the reason, not the letter.</p>
   <div class="card"><div class="row"><button onclick="document.querySelectorAll('[name=pc]').forEach(x=>x.checked=true)">All</button><button onclick="document.querySelectorAll('[name=pc]').forEach(x=>x.checked=false)">None</button></div>
   <h4>Section I</h4>${box(1)}<h4>Section II</h4>${box(2)}
